@@ -14,8 +14,9 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Fase 1** | Base de datos: crear `SeguimientoActivo` en `assets/models.py`, registrar en `assets/admin.py` y migrar | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-1.md` |
 | **Fase 1** | Sesión y menú por rol: exportar `getUsuarioActual()`, agregar enlace `Usuarios` y ocultar opciones según rol | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-1.md` |
-| **Fase 2** | Usuarios (Backend): `UserCreateSerializer` y reglas de creación/visibilidad en `UserViewSet` | ⬜ Pendiente | — | |
-| **Fase 2** | Usuarios (Frontend): crear `frontend/assets/js/modulos/usuarios/lista.js` y conectarlo en `main.js` | ⬜ Pendiente | — | |
+| **Fase 1B** | Reorganización de `api/` en carpetas por módulo (`usuarios`, `tickets`, `activos`) | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-1b-estructura-api.md` |
+| **Fase 2** | Usuarios (Backend): `UserCreateSerializer` y reglas de creación/visibilidad en `UserViewSet` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-2.md` |
+| **Fase 2** | Usuarios (Frontend): pantallas separadas en `modulos/usuarios/` (`lista.js`, `crear.js`, `editar.js`) y conexión en `main.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-2.md` |
 | **Fase 3** | Tickets y seguimiento (Backend): actualizar `ComentarioSerializer` y `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) | ⬜ Pendiente | — | |
 | **Fase 3** | Tickets y seguimiento (Frontend): botón **Ver seguimiento** en `lista.js` y crear `detalle.js` | ⬜ Pendiente | — | |
 | **Fase 4** | Dashboard por rol (Backend): función `obtener_tickets_dashboard(user)` en `metricas` y `metricas_detalle` | ⬜ Pendiente | — | |
@@ -37,7 +38,7 @@ El sistema está dividido en dos partes claras dentro de `c:\laragon\www\proyect
   - `users/models.py`: modelo `CustomUser` con el campo `role` (`'admin'`, `'tecnico'`, `'usuario'`).
   - `tickets/models.py`: modelos `Ticket` y `ComentarioTicket`.
   - `assets/models.py` y `assets/admin.py`: modelos `CategoriaActivo` y `ActivoTecnologico`.
-  - `api/urls.py`, `api/serializers.py` y `api/views.py`: endpoints REST (`UserViewSet`, `TicketViewSet`, `ActivoViewSet`, `CategoriaActivoViewSet`).
+  - `api/urls.py` + carpetas por módulo `api/usuarios/`, `api/tickets/`, `api/activos/` (cada una con su `serializers.py` y `views.py`): endpoints REST (`UserViewSet`, `TicketViewSet`, `ActivoViewSet`, `CategoriaActivoViewSet`).
   - `db.sqlite3`: base de datos SQLite local.
 
 - **Frontend (HTML + Bootstrap 5 + JavaScript ES Modules):**
@@ -107,13 +108,13 @@ Esta tabla resume qué ya existe en el código actual y qué ajuste específico 
 
 | Archivo actual | Qué hace hoy | Qué falta según `requerimiento.txt` |
 | :--- | :--- | :--- |
-| `api/views.py` → `TicketViewSet.get_queryset` | `admin` ve todo; `tecnico` solo ve asignados o abiertos; `usuario` ve los suyos. | Cambiar `tecnico` para que **vea todos** los tickets en el listado. Soportar `?solo_asignados=1` para su Dashboard. |
-| `api/views.py` → `TicketViewSet.resolver` | Marca el ticket como `'resuelto'`, pero **no valida el rol** del usuario. | Permitir finalizar **solo** a `admin` y `tecnico` (HTTP 403 si es `usuario`). |
-| `api/views.py` → `TicketViewSet.comentarios` | Lista y crea comentarios en `ComentarioTicket`. | Evitar comentar tickets cerrados/resueltos y pasar el ticket a `'en_progreso'` cuando responde un técnico. |
-| `api/views.py` → `TicketViewSet.calificar` | Valida que sea el creador y puntaje 1–5. | Exigir que el ticket ya esté `'resuelto'` o `'cerrado'` antes de calificar. |
-| `api/views.py` → `metricas` y `metricas_detalle` | Calculan métricas sobre `Ticket.objects` (todos los tickets para cualquier rol). | Filtrar las consultas según el rol usando una función simple `obtener_tickets_dashboard(request.user)`. |
-| `api/views.py` → `ActivoViewSet` | Permite CRUD completo a cualquier usuario autenticado. | Permitir crear/editar/seguimiento solo a `admin` y `tecnico`; permitir eliminar **solo a `admin`**. |
-| `api/views.py` → `UserViewSet` | `admin` ve todos, otros solo se ven a sí mismos. No maneja creación con contraseña ni reglas de rol. | Validar creación según rol (`admin` -> crea `tecnico`/`usuario`; `tecnico` -> solo `usuario`; `usuario` -> 403) y hashear contraseña. |
+| `api/tickets/views.py` → `TicketViewSet.get_queryset` | `admin` ve todo; `tecnico` solo ve asignados o abiertos; `usuario` ve los suyos. | Cambiar `tecnico` para que **vea todos** los tickets en el listado. Soportar `?solo_asignados=1` para su Dashboard. |
+| `api/tickets/views.py` → `TicketViewSet.resolver` | Marca el ticket como `'resuelto'`, pero **no valida el rol** del usuario. | Permitir finalizar **solo** a `admin` y `tecnico` (HTTP 403 si es `usuario`). |
+| `api/tickets/views.py` → `TicketViewSet.comentarios` | Lista y crea comentarios en `ComentarioTicket`. | Evitar comentar tickets cerrados/resueltos y pasar el ticket a `'en_progreso'` cuando responde un técnico. |
+| `api/tickets/views.py` → `TicketViewSet.calificar` | Valida que sea el creador y puntaje 1–5. | Exigir que el ticket ya esté `'resuelto'` o `'cerrado'` antes de calificar. |
+| `api/tickets/views.py` → `metricas` y `metricas_detalle` | Calculan métricas sobre `Ticket.objects` (todos los tickets para cualquier rol). | Filtrar las consultas según el rol usando una función simple `obtener_tickets_dashboard(request.user)`. |
+| `api/activos/views.py` → `ActivoViewSet` | Permite CRUD completo a cualquier usuario autenticado. | Permitir crear/editar/seguimiento solo a `admin` y `tecnico`; permitir eliminar **solo a `admin`**. |
+| `api/usuarios/views.py` → `UserViewSet` | `admin` ve todos, otros solo se ven a sí mismos. No maneja creación con contraseña ni reglas de rol. | Validar creación según rol (`admin` -> crea `tecnico`/`usuario`; `tecnico` -> solo `usuario`; `usuario` -> 403) y hashear contraseña. |
 | `assets/models.py` | Tiene `CategoriaActivo` y `ActivoTecnologico`. | Agregar un modelo sencillo `SeguimientoActivo` para guardar el historial de seguimiento de cada equipo. |
 | `frontend/dashboard.html` y `core/sesion.js` | Menú fijo igual para todos los roles; `sesion.js` no exporta el objeto de usuario. | Exportar `getUsuarioActual()`, agregar sección **Usuarios** en el menú y ocultar opciones según rol. |
 | `frontend/assets/js/modulos/tickets/lista.js` | Muestra la tabla paginada pero **no permite abrir un ticket** ni ver su seguimiento. | Agregar botón **"Seguimiento"** por fila y crear `modulos/tickets/detalle.js` con el flujo completo. |
@@ -241,7 +242,7 @@ if (usuario.role === 'usuario') {
 - `tecnico` **NO** puede crear otro `tecnico` (ni un `admin`).
 - `usuario` final **NO** puede crear usuarios.
 
-#### Backend: `api/serializers.py`
+#### Backend: `api/usuarios/serializers.py`
 Agregar un serializer sencillo para creación de usuarios con contraseña encriptada (`set_password`):
 
 ```python
@@ -264,7 +265,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
         return user
 ```
 
-#### Backend: `api/views.py` (`UserViewSet`)
+#### Backend: `api/usuarios/views.py` (`UserViewSet`)
 Usar `if / elif / else` explícitos para visibilidad, creación y listado de técnicos:
 
 ```python
@@ -467,7 +468,7 @@ async function cargarListaUsuarios() {
    - Paso 5: Técnico (o admin) **finaliza** el ticket (`estado = 'resuelto'`).
    - Paso 6: Usuario **califica** el ticket (1 a 5).
 
-#### Backend: `api/serializers.py`
+#### Backend: `api/tickets/serializers.py`
 En `ComentarioSerializer`, agregar `usuario_role` y `usuario_role_display` para identificar visualmente en el hilo quién escribió cada mensaje (Usuario vs. Técnico):
 
 ```python
@@ -486,7 +487,7 @@ class ComentarioSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'fecha', 'usuario']
 ```
 
-#### Backend: `api/views.py` (`TicketViewSet`)
+#### Backend: `api/tickets/views.py` (`TicketViewSet`)
 
 1. **Visibilidad en `get_queryset()`:**
 
@@ -856,7 +857,7 @@ async function cargarSelectorTecnico(ticket) {
 - `tecnico`: solamente ve las métricas de **sus tickets asignados**.
 - `usuario`: solamente ve información de **sus tickets** (los que él creó).
 
-#### Backend: `api/views.py`
+#### Backend: `api/tickets/views.py`
 Crear una función auxiliar sencilla antes de `TicketViewSet` y reutilizarla en `metricas` y `metricas_detalle`:
 
 ```python
@@ -911,7 +912,7 @@ const urlTickets = usuario.role === 'tecnico'
 - **Quién puede editar y registrar seguimiento:** `admin` y `tecnico`.
 - **Quién puede eliminar:** **solamente `admin`**.
 
-#### Backend: `api/serializers.py`
+#### Backend: `api/activos/serializers.py`
 Agregar el serializer para el modelo `SeguimientoActivo`:
 
 ```python
@@ -930,14 +931,13 @@ class SeguimientoActivoSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'activo', 'usuario', 'fecha']
 ```
 
-#### Backend: `api/views.py` (`ActivoViewSet`)
+#### Backend: `api/activos/views.py` (`ActivoViewSet`)
 Proteger cada acción de escritura con condicionales claros y agregar la acción `seguimiento`:
 
 ```python
 from .serializers import (
-    UserSerializer, UserCreateSerializer, TicketSerializer, TicketCreateSerializer,
-    ActivoSerializer, ComentarioSerializer, CategoriaActivoSerializer,
-    SeguimientoActivoSerializer
+    ActivoSerializer, CategoriaActivoSerializer, SeguimientoActivoSerializer
+)
 )
 from assets.models import ActivoTecnologico, CategoriaActivo, SeguimientoActivo
 
@@ -1049,23 +1049,23 @@ Seguir este orden evita bloquear un módulo por falta de datos o endpoints de ot
 - [x] Agregar enlace `Usuarios` en `frontend/dashboard.html` y ocultar opciones según rol en `frontend/assets/js/main.js`.
 
 ### Fase 2: Usuarios del sistema
-- [ ] Agregar `UserCreateSerializer` en `api/serializers.py`.
-- [ ] Actualizar `UserViewSet` (`get_queryset`, `create`, `@action tecnicos`) en `api/views.py`.
-- [ ] Crear `frontend/assets/js/modulos/usuarios/lista.js` y conectarlo en `frontend/assets/js/main.js`.
+- [x] Agregar `UserCreateSerializer` en `api/usuarios/serializers.py`.
+- [x] Actualizar `UserViewSet` (`get_queryset`, `create`, `@action tecnicos`) en `api/usuarios/views.py`.
+- [x] Crear `frontend/assets/js/modulos/usuarios/` (`lista.js`, `crear.js`, `editar.js`) y conectarlo en `frontend/assets/js/main.js`.
 
 ### Fase 3: Tickets y Seguimiento
-- [ ] Actualizar `ComentarioSerializer` en `api/serializers.py` con `usuario_role` y `usuario_role_display`.
-- [ ] Actualizar `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) en `api/views.py`.
+- [ ] Actualizar `ComentarioSerializer` en `api/tickets/serializers.py` con `usuario_role` y `usuario_role_display`.
+- [ ] Actualizar `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) en `api/tickets/views.py`.
 - [ ] Agregar botón **"Ver seguimiento"** en `frontend/assets/js/modulos/tickets/lista.js`.
 - [ ] Crear `frontend/assets/js/modulos/tickets/detalle.js` con respuestas, asignación, finalización y calificación.
 
 ### Fase 4: Dashboard por rol
-- [ ] Crear `obtener_tickets_dashboard(user)` en `api/views.py` y aplicarlo en `metricas()` y `metricas_detalle()`.
+- [ ] Crear `obtener_tickets_dashboard(user)` en `api/tickets/views.py` y aplicarlo en `metricas()` y `metricas_detalle()`.
 - [ ] Actualizar `frontend/assets/js/modulos/dashboard/index.js` para adaptar textos, tarjetas y `?solo_asignados=1`.
 
 ### Fase 5: Activos y Seguimiento
-- [ ] Agregar `SeguimientoActivoSerializer` en `api/serializers.py`.
-- [ ] Proteger `create`, `update`, `partial_update`, `destroy` y agregar `@action seguimiento` en `ActivoViewSet` (`api/views.py`).
+- [ ] Agregar `SeguimientoActivoSerializer` en `api/activos/serializers.py`.
+- [ ] Proteger `create`, `update`, `partial_update`, `destroy` y agregar `@action seguimiento` en `ActivoViewSet` (`api/activos/views.py`).
 - [ ] Actualizar `frontend/assets/js/modulos/activos/lista.js` con formulario crear/editar, vista de seguimiento y botón eliminar solo para `admin`.
 
 ---

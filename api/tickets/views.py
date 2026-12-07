@@ -1,6 +1,3 @@
-from django.shortcuts import render
-
-# Create your views here.
 from rest_framework import viewsets, permissions, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -12,81 +9,10 @@ from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth import get_user_model
 
-from .serializers import (
-    UserSerializer, TicketSerializer, TicketCreateSerializer,
-    ActivoSerializer, ComentarioSerializer, CategoriaActivoSerializer
-)
+from .serializers import TicketSerializer, TicketCreateSerializer, ComentarioSerializer
 from tickets.models import Ticket, ComentarioTicket
-from assets.models import ActivoTecnologico, CategoriaActivo
 
 User = get_user_model()
-
-
-class UserViewSet(viewsets.ModelViewSet):
-    """API para gestión de usuarios"""
-    queryset = User.objects.all()
-    serializer_class = UserSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [filters.SearchFilter]
-    search_fields = ['username', 'email', 'departamento']
-
-    def get_queryset(self):
-        if self.request.user.role == 'admin':
-            return User.objects.all()
-        return User.objects.filter(id=self.request.user.id)
-
-    @action(detail=False, methods=['get'])
-    def perfil(self, request):
-        """Perfil del usuario autenticado"""
-        serializer = self.get_serializer(request.user)
-        return Response(serializer.data)
-
-    @action(detail=False, methods=['post'])
-    def cambiar_password(self, request):
-        """Cambia la contraseña del usuario"""
-        user = request.user
-        pass_actual = request.data.get('password_actual')
-        pass_nueva = request.data.get('password_nueva')
-        pass_confirm = request.data.get('password_confirmacion')
-
-        if not all([pass_actual, pass_nueva, pass_confirm]):
-            return Response(
-                {'error': 'Todos los campos son obligatorios'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if not user.check_password(pass_actual):
-            return Response(
-                {'error': 'La contraseña actual es incorrecta'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if pass_nueva != pass_confirm:
-            return Response(
-                {'error': 'Las contraseñas nuevas no coinciden'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if len(pass_nueva) < 6:
-            return Response(
-                {'error': 'La contraseña debe tener al menos 6 caracteres'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if pass_actual == pass_nueva:
-            return Response(
-                {'error': 'La nueva contraseña debe ser diferente a la actual'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        user.set_password(pass_nueva)
-        user.debe_cambiar_password = False
-        user.save()
-
-        return Response({
-            'mensaje': 'Contraseña actualizada exitosamente',
-            'requiere_reauth': True
-        })
 
 
 class TicketPagination(PageNumberPagination):
@@ -394,28 +320,3 @@ class TicketViewSet(viewsets.ModelViewSet):
             'por_prioridad': por_prioridad,
             'por_categoria': por_categoria,
         })
-
-
-class ActivoViewSet(viewsets.ModelViewSet):
-    """API para gestión de activos"""
-    queryset = ActivoTecnologico.objects.all()
-    serializer_class = ActivoSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['estado', 'categoria']
-    search_fields = ['nombre', 'codigo_inventario', 'modelo', 'serie']
-
-    @action(detail=False, methods=['get'])
-    def resumen(self, request):
-        return Response({
-            'total': ActivoTecnologico.objects.count(),
-            'por_estado': list(
-                ActivoTecnologico.objects.values('estado').annotate(count=Count('id'))
-            ),
-        })
-
-
-class CategoriaActivoViewSet(viewsets.ModelViewSet):
-    queryset = CategoriaActivo.objects.all()
-    serializer_class = CategoriaActivoSerializer
-    permission_classes = [permissions.IsAuthenticated]
