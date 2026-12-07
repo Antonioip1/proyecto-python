@@ -78,3 +78,35 @@ class ActivoTecnologico(models.Model):
         if self.garantia_hasta:
             return self.garantia_hasta >= timezone.now().date()
         return False
+
+
+class SeguimientoActivo(models.Model):
+    """Historial de seguimiento y mantenimiento de un activo"""
+    activo = models.ForeignKey(
+        ActivoTecnologico,
+        on_delete=models.CASCADE,
+        related_name='seguimientos',
+        verbose_name='Activo'
+    )
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        verbose_name='Registrado por'
+    )
+    estado_nuevo = models.CharField(
+        max_length=20,
+        choices=ActivoTecnologico.ESTADOS,
+        blank=True,
+        verbose_name='Nuevo Estado'
+    )
+    comentario = models.TextField(verbose_name='Detalle del seguimiento')
+    fecha = models.DateTimeField(auto_now_add=True, verbose_name='Fecha')
+
+    class Meta:
+        verbose_name = 'Seguimiento de Activo'
+        verbose_name_plural = 'Seguimientos de Activos'
+        ordering = ['-fecha']
+
+    def __str__(self):
+        return f"Seguimiento {self.activo.codigo_inventario} ({self.fecha:%Y-%m-%d})"

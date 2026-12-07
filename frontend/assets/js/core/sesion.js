@@ -13,6 +13,10 @@ export function getHeaders() {
     };
 }
 
+export function getUsuarioActual() {
+    return userData;
+}
+
 document.getElementById('userName').textContent = `👤 ${userData.username || 'Usuario'}`;
 document.getElementById('userRole').textContent = userData.role_display || userData.role || 'usuario';
 
