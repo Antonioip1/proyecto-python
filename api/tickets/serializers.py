@@ -52,8 +52,14 @@ class TicketCreateSerializer(serializers.ModelSerializer):
 
 class ComentarioSerializer(serializers.ModelSerializer):
     usuario_nombre = serializers.CharField(source='usuario.username', read_only=True)
+    usuario_role = serializers.CharField(source='usuario.role', read_only=True)
+    usuario_role_display = serializers.CharField(source='usuario.get_role_display', read_only=True)
 
     class Meta:
         model = ComentarioTicket
-        fields = ['id', 'ticket', 'usuario', 'usuario_nombre', 'texto', 'fecha', 'es_interno']
+        fields = [
+            'id', 'ticket', 'usuario', 'usuario_nombre',
+            'usuario_role', 'usuario_role_display',
+            'texto', 'fecha', 'es_interno'
+        ]
         read_only_fields = ['id', 'fecha', 'usuario']

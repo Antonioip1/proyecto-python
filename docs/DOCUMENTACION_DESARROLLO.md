@@ -17,8 +17,8 @@
 | **Fase 1B** | Reorganización de `api/` en carpetas por módulo (`usuarios`, `tickets`, `activos`) | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-1b-estructura-api.md` |
 | **Fase 2** | Usuarios (Backend): `UserCreateSerializer` y reglas de creación/visibilidad en `UserViewSet` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-2.md` |
 | **Fase 2** | Usuarios (Frontend): pantallas separadas en `modulos/usuarios/` (`lista.js`, `crear.js`, `editar.js`) y conexión en `main.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-2.md` |
-| **Fase 3** | Tickets y seguimiento (Backend): actualizar `ComentarioSerializer` y `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) | ⬜ Pendiente | — | |
-| **Fase 3** | Tickets y seguimiento (Frontend): botón **Ver seguimiento** en `lista.js` y crear `detalle.js` | ⬜ Pendiente | — | |
+| **Fase 3** | Tickets y seguimiento (Backend): actualizar `ComentarioSerializer` y `TicketViewSet` (`get_queryset`, `destroy`, `comentarios`, `resolver`, `calificar`) | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-3.md` |
+| **Fase 3** | Tickets y seguimiento (Frontend): botón **Ver seguimiento** en `lista.js` y crear pantalla aparte `detalle.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-3.md` |
 | **Fase 4** | Dashboard por rol (Backend): función `obtener_tickets_dashboard(user)` en `metricas` y `metricas_detalle` | ⬜ Pendiente | — | |
 | **Fase 4** | Dashboard por rol (Frontend): adaptar textos, tarjetas y `?solo_asignados=1` en `dashboard/index.js` | ⬜ Pendiente | — | |
 | **Fase 5** | Activos (Backend): `SeguimientoActivoSerializer`, permisos por rol y `@action seguimiento` en `ActivoViewSet` | ⬜ Pendiente | — | |
@@ -1054,10 +1054,10 @@ Seguir este orden evita bloquear un módulo por falta de datos o endpoints de ot
 - [x] Crear `frontend/assets/js/modulos/usuarios/` (`lista.js`, `crear.js`, `editar.js`) y conectarlo en `frontend/assets/js/main.js`.
 
 ### Fase 3: Tickets y Seguimiento
-- [ ] Actualizar `ComentarioSerializer` en `api/tickets/serializers.py` con `usuario_role` y `usuario_role_display`.
-- [ ] Actualizar `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) en `api/tickets/views.py`.
-- [ ] Agregar botón **"Ver seguimiento"** en `frontend/assets/js/modulos/tickets/lista.js`.
-- [ ] Crear `frontend/assets/js/modulos/tickets/detalle.js` con respuestas, asignación, finalización y calificación.
+- [x] Actualizar `ComentarioSerializer` en `api/tickets/serializers.py` con `usuario_role` y `usuario_role_display`.
+- [x] Actualizar `TicketViewSet` (`get_queryset`, `comentarios`, `resolver`, `calificar`) en `api/tickets/views.py`.
+- [x] Agregar botón **"Ver seguimiento"** en `frontend/assets/js/modulos/tickets/lista.js`.
+- [x] Crear `frontend/assets/js/modulos/tickets/detalle.js` con respuestas, asignación, finalización y calificación.
 
 ### Fase 4: Dashboard por rol
 - [ ] Crear `obtener_tickets_dashboard(user)` en `api/tickets/views.py` y aplicarlo en `metricas()` y `metricas_detalle()`.

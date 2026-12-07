@@ -79,13 +79,22 @@ class TicketViewSet(viewsets.ModelViewSet):
                 output_field=IntegerField(),
             )
         )
-        if self.request.user.role == 'admin':
+        user = self.request.user
+        if user.role == 'admin':
             return queryset
-        elif self.request.user.role == 'tecnico':
-            return queryset.filter(
-                Q(tecnico_asignado=self.request.user) | Q(estado='abierto')
+        elif user.role == 'tecnico':
+            if self.request.query_params.get('solo_asignados') == '1':
+                return queryset.filter(tecnico_asignado=user)
+            return queryset
+        return queryset.filter(usuario=user)
+
+    def destroy(self, request, *args, **kwargs):
+        if request.user.role != 'admin':
+            return Response(
+                {'error': 'Solo un administrador puede eliminar tickets.'},
+                status=status.HTTP_403_FORBIDDEN
             )
-        return queryset.filter(usuario=self.request.user)
+        return super().destroy(request, *args, **kwargs)
 
     @action(detail=True, methods=['post'])
     def asignar_tecnico(self, request, pk=None):
@@ -118,6 +127,12 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def resolver(self, request, pk=None):
+        if request.user.role not in ['admin', 'tecnico']:
+            return Response(
+                {'error': 'Solo técnicos o administradores pueden finalizar un ticket.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
         ticket = self.get_object()
         if ticket.estado in ['resuelto', 'cerrado']:
             return Response(
@@ -127,6 +142,9 @@ class TicketViewSet(viewsets.ModelViewSet):
 
         ticket.estado = 'resuelto'
         ticket.fecha_resolucion = timezone.now()
+        if ticket.tecnico_asignado is None and request.user.role == 'tecnico':
+            ticket.tecnico_asignado = request.user
+            ticket.fecha_asignacion = ticket.fecha_asignacion or timezone.now()
         if ticket.fecha_creacion:
             delta = ticket.fecha_resolucion - ticket.fecha_creacion
             ticket.tiempo_respuesta_minutos = int(delta.total_seconds() / 60)
@@ -142,14 +160,30 @@ class TicketViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        puntuacion = request.data.get('puntuacion')
-        if not puntuacion or int(puntuacion) not in range(1, 6):
+        if ticket.estado not in ['resuelto', 'cerrado']:
+            return Response(
+                {'error': 'Solo puedes calificar cuando el ticket esté finalizado.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        if ticket.satisfaccion_usuario is not None:
+            return Response(
+                {'error': 'Este ticket ya fue calificado.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            puntuacion = int(request.data.get('puntuacion'))
+        except (TypeError, ValueError):
+            puntuacion = 0
+
+        if puntuacion not in range(1, 6):
             return Response(
                 {'error': 'Puntuación entre 1 y 5'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        ticket.satisfaccion_usuario = int(puntuacion)
+        ticket.satisfaccion_usuario = puntuacion
         ticket.save()
         return Response(TicketSerializer(ticket).data)
 
@@ -163,14 +197,20 @@ class TicketViewSet(viewsets.ModelViewSet):
             serializer = ComentarioSerializer(comentarios, many=True)
             return Response(serializer.data)
 
-        texto = request.data.get('texto')
+        if ticket.estado in ['resuelto', 'cerrado', 'rechazado']:
+            return Response(
+                {'error': 'El ticket ya fue finalizado y no admite nuevas respuestas.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        texto = (request.data.get('texto') or '').strip()
         if not texto:
             return Response(
                 {'error': 'El comentario no puede estar vacío'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        es_interno = request.data.get('es_interno', False)
+        es_interno = bool(request.data.get('es_interno', False))
         if es_interno and request.user.role not in ['admin', 'tecnico']:
             return Response(
                 {'error': 'Sin permisos para comentarios internos'},
@@ -180,6 +220,16 @@ class TicketViewSet(viewsets.ModelViewSet):
         comentario = ComentarioTicket.objects.create(
             ticket=ticket, usuario=request.user, texto=texto, es_interno=es_interno
         )
+
+        # Si un técnico responde públicamente, se asigna (si faltaba) y pasa a En Progreso
+        if request.user.role == 'tecnico' and not es_interno:
+            if ticket.tecnico_asignado is None:
+                ticket.tecnico_asignado = request.user
+                ticket.fecha_asignacion = timezone.now()
+            if ticket.estado in ['abierto', 'asignado']:
+                ticket.estado = 'en_progreso'
+            ticket.save()
+
         return Response(ComentarioSerializer(comentario).data, status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=['get'])

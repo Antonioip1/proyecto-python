@@ -2,6 +2,7 @@
 import { API_URL } from '../../core/config.js';
 import { getHeaders } from '../../core/sesion.js';
 import { esc, PRIORIDAD_PILL, pageHeading } from '../../core/ui.js';
+import { loadDetalleTicket } from './detalle.js';
 
 const TICKET_SORTS = {
     id: ['id'],
@@ -19,7 +20,8 @@ const TICKET_COLUMNS = [
     { key: 'estado', label: 'Estado', sort: true },
     { key: 'tecnico', label: 'Técnico', sort: true },
     { key: 'fecha', label: 'Fecha de creación', sort: true },
-    { key: 'ia', label: 'Confianza IA' }
+    { key: 'ia', label: 'Confianza IA' },
+    { key: 'acciones', label: 'Seguimiento' }
 ];
 const PAGE_SIZES = [25, 50, 100];
 const ticketsState = { page: 1, size: 25, search: '', sort: 'id', dir: 'desc', request: 0 };
@@ -63,6 +65,7 @@ function ticketsTableHtml(data) {
         <td>${t.tecnico_nombre ? esc(t.tecnico_nombre) : '<span class="texto-apagado">Sin asignar</span>'}</td>
         <td class="nowrap">${fechaHora.format(new Date(t.fecha_creacion))}</td>
         <td>${((t.confianza_clasificacion || 0) * 100).toFixed(0)}%</td>
+        <td><button type="button" class="btn-club" data-ver-ticket="${t.id}">Ver seguimiento</button></td>
     </tr>`).join('');
 
     const vacio = ticketsState.search
@@ -163,9 +166,12 @@ export function loadTickets() {
     });
 
     document.getElementById('ticketsTable').addEventListener('click', function (e) {
+        const ver = e.target.closest('[data-ver-ticket]');
         const orden = e.target.closest('[data-sort]');
         const pagina = e.target.closest('[data-page]');
-        if (orden) {
+        if (ver) {
+            loadDetalleTicket(Number(ver.dataset.verTicket));
+        } else if (orden) {
             const clave = orden.dataset.sort;
             if (ticketsState.sort === clave) {
                 ticketsState.dir = ticketsState.dir === 'asc' ? 'desc' : 'asc';
