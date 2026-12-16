@@ -19,8 +19,8 @@
 | **Fase 2** | Usuarios (Frontend): pantallas separadas en `modulos/usuarios/` (`lista.js`, `crear.js`, `editar.js`) y conexión en `main.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-2.md` |
 | **Fase 3** | Tickets y seguimiento (Backend): actualizar `ComentarioSerializer` y `TicketViewSet` (`get_queryset`, `destroy`, `comentarios`, `resolver`, `calificar`) | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-3.md` |
 | **Fase 3** | Tickets y seguimiento (Frontend): botón **Ver seguimiento** en `lista.js` y crear pantalla aparte `detalle.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-3.md` |
-| **Fase 4** | Dashboard por rol (Backend): función `obtener_tickets_dashboard(user)` en `metricas` y `metricas_detalle` | ⬜ Pendiente | — | |
-| **Fase 4** | Dashboard por rol (Frontend): adaptar textos, tarjetas y `?solo_asignados=1` en `dashboard/index.js` | ⬜ Pendiente | — | |
+| **Fase 4** | Dashboard por rol (Backend): función `obtener_tickets_dashboard(user)` en `metricas` y `metricas_detalle` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-4.md` |
+| **Fase 4** | Dashboard por rol (Frontend): adaptar textos, tarjetas y `?solo_asignados=1` en `dashboard/index.js` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-4.md` |
 | **Fase 5** | Activos (Backend): `SeguimientoActivoSerializer`, permisos por rol y `@action seguimiento` en `ActivoViewSet` | ⬜ Pendiente | — | |
 | **Fase 5** | Activos (Frontend): registro, edición, seguimiento (`admin`/`tecnico`) y eliminar (`admin`) en `activos/lista.js` | ⬜ Pendiente | — | |
 | **QA** | Pruebas manuales de los 4 casos (Usuarios, Tickets, Dashboard y Activos) | ⬜ Pendiente | — | |
@@ -1060,8 +1060,8 @@ Seguir este orden evita bloquear un módulo por falta de datos o endpoints de ot
 - [x] Crear `frontend/assets/js/modulos/tickets/detalle.js` con respuestas, asignación, finalización y calificación.
 
 ### Fase 4: Dashboard por rol
-- [ ] Crear `obtener_tickets_dashboard(user)` en `api/tickets/views.py` y aplicarlo en `metricas()` y `metricas_detalle()`.
-- [ ] Actualizar `frontend/assets/js/modulos/dashboard/index.js` para adaptar textos, tarjetas y `?solo_asignados=1`.
+- [x] Crear `obtener_tickets_dashboard(user)` en `api/tickets/views.py` y aplicarlo en `metricas()` y `metricas_detalle()`.
+- [x] Actualizar `frontend/assets/js/modulos/dashboard/index.js` para adaptar textos, tarjetas y `?solo_asignados=1`.
 
 ### Fase 5: Activos y Seguimiento
 - [ ] Agregar `SeguimientoActivoSerializer` en `api/activos/serializers.py`.

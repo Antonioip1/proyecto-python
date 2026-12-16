@@ -45,6 +45,15 @@ class OrdenEstableFilter(filters.OrderingFilter):
         return queryset.order_by(*orden)
 
 
+def obtener_tickets_dashboard(user):
+    """Devuelve los tickets que corresponden al dashboard según el rol."""
+    if user.role == 'admin':
+        return Ticket.objects.all()
+    elif user.role == 'tecnico':
+        return Ticket.objects.filter(tecnico_asignado=user)
+    return Ticket.objects.filter(usuario=user)
+
+
 class TicketViewSet(viewsets.ModelViewSet):
     """API para gestión de tickets"""
     queryset = Ticket.objects.all()
@@ -234,15 +243,16 @@ class TicketViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'])
     def metricas(self, request):
-        tickets_por_estado = Ticket.objects.values('estado').annotate(count=Count('id'))
-        tickets_por_prioridad = Ticket.objects.values('prioridad').annotate(count=Count('id'))
+        base_qs = obtener_tickets_dashboard(request.user)
+        tickets_por_estado = base_qs.values('estado').annotate(count=Count('id'))
+        tickets_por_prioridad = base_qs.values('prioridad').annotate(count=Count('id'))
 
-        tickets_resueltos = Ticket.objects.filter(tiempo_respuesta_minutos__isnull=False)
+        tickets_resueltos = base_qs.filter(tiempo_respuesta_minutos__isnull=False)
         tiempo_promedio = tickets_resueltos.aggregate(
             avg=Avg('tiempo_respuesta_minutos')
         )['avg'] or 0
 
-        satisfaccion = Ticket.objects.filter(
+        satisfaccion = base_qs.filter(
             satisfaccion_usuario__isnull=False
         ).aggregate(avg=Avg('satisfaccion_usuario'))['avg'] or 0
 
@@ -251,17 +261,18 @@ class TicketViewSet(viewsets.ModelViewSet):
             'tickets_por_prioridad': list(tickets_por_prioridad),
             'tiempo_promedio_resolucion_minutos': int(tiempo_promedio),
             'satisfaccion_promedio': round(float(satisfaccion), 2),
-            'total_tickets': Ticket.objects.count(),
-            'tickets_abiertos': Ticket.objects.filter(estado='abierto').count(),
-            'tickets_resueltos': Ticket.objects.filter(estado='resuelto').count(),
+            'total_tickets': base_qs.count(),
+            'tickets_abiertos': base_qs.filter(estado='abierto').count(),
+            'tickets_resueltos': base_qs.filter(estado='resuelto').count(),
         })
 
     @action(detail=False, methods=['get'], url_path='metricas/detalle')
     def metricas_detalle(self, request):
         """KPIs de gestión, variación contra el período anterior y series para los gráficos.
 
-        ?dias=N (7, 30 o 90; por defecto 30). Igual que `metricas`, cuenta todos los tickets.
+        ?dias=N (7, 30 o 90; por defecto 30). Filtra por rol mediante obtener_tickets_dashboard().
         """
+        base_qs = obtener_tickets_dashboard(request.user)
         try:
             dias = int(request.query_params.get('dias', 30))
         except (TypeError, ValueError):
@@ -283,20 +294,20 @@ class TicketViewSet(viewsets.ModelViewSet):
             return round((actual - previo) / previo * 100, 1)
 
         def horas_resolucion(desde, hasta):
-            pares = Ticket.objects.filter(
+            pares = base_qs.filter(
                 fecha_resolucion__gte=desde, fecha_resolucion__lt=hasta
             ).values_list('fecha_creacion', 'fecha_resolucion')
             horas = [(r - c).total_seconds() / 3600 for c, r in pares if c and r]
             return round(sum(horas) / len(horas), 1) if horas else None
 
         def periodo(desde, hasta):
-            creados = Ticket.objects.filter(fecha_creacion__gte=desde, fecha_creacion__lt=hasta)
+            creados = base_qs.filter(fecha_creacion__gte=desde, fecha_creacion__lt=hasta)
             sat = creados.filter(satisfaccion_usuario__isnull=False).aggregate(
                 avg=Avg('satisfaccion_usuario'))['avg']
             conf = creados.aggregate(avg=Avg('confianza_clasificacion'))['avg']
             return {
                 'creados': creados.count(),
-                'resueltos': Ticket.objects.filter(
+                'resueltos': base_qs.filter(
                     fecha_resolucion__gte=desde, fecha_resolucion__lt=hasta
                 ).count(),
                 'horas_resolucion': horas_resolucion(desde, hasta),
@@ -307,8 +318,8 @@ class TicketViewSet(viewsets.ModelViewSet):
         actual = periodo(inicio, ahora)
         previo = periodo(inicio_prev, inicio)
 
-        abiertos = Ticket.objects.filter(estado__in=ABIERTOS)
-        en_periodo = Ticket.objects.filter(fecha_creacion__gte=inicio)
+        abiertos = base_qs.filter(estado__in=ABIERTOS)
+        en_periodo = base_qs.filter(fecha_creacion__gte=inicio)
         total_periodo = en_periodo.count()
         baja_confianza = en_periodo.filter(confianza_clasificacion__lt=UMBRAL_CONFIANZA).count()
 
@@ -318,7 +329,7 @@ class TicketViewSet(viewsets.ModelViewSet):
             .values('d').annotate(n=Count('id'))
         }
         resueltos_dia = {
-            f['d']: f['n'] for f in Ticket.objects.filter(fecha_resolucion__gte=inicio)
+            f['d']: f['n'] for f in base_qs.filter(fecha_resolucion__gte=inicio)
             .annotate(d=TruncDate('fecha_resolucion')).values('d').annotate(n=Count('id'))
         }
         hoy = timezone.localdate()
@@ -335,12 +346,12 @@ class TicketViewSet(viewsets.ModelViewSet):
         etiquetas_categoria = dict(Ticket.CATEGORIAS)
         por_prioridad = [
             {'clave': f['prioridad'], 'nombre': etiquetas_prioridad.get(f['prioridad'], f['prioridad']), 'total': f['n']}
-            for f in Ticket.objects.values('prioridad').annotate(n=Count('id'))
+            for f in base_qs.values('prioridad').annotate(n=Count('id'))
         ]
         por_categoria = sorted(
             [
                 {'clave': f['categoria'], 'nombre': etiquetas_categoria.get(f['categoria'], f['categoria']), 'total': f['n']}
-                for f in Ticket.objects.values('categoria').annotate(n=Count('id'))
+                for f in base_qs.values('categoria').annotate(n=Count('id'))
             ],
             key=lambda x: x['total'], reverse=True,
         )
