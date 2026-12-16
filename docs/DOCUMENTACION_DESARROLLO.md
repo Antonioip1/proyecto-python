@@ -21,8 +21,8 @@
 | **Fase 3** | Tickets y seguimiento (Frontend): botón **Ver seguimiento** en `lista.js` y crear pantalla aparte `detalle.js` | ✅ Completado | 2026-12-07 | Documentado en `docs/fases/fase-3.md` |
 | **Fase 4** | Dashboard por rol (Backend): función `obtener_tickets_dashboard(user)` en `metricas` y `metricas_detalle` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-4.md` |
 | **Fase 4** | Dashboard por rol (Frontend): adaptar textos, tarjetas y `?solo_asignados=1` en `dashboard/index.js` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-4.md` |
-| **Fase 5** | Activos (Backend): `SeguimientoActivoSerializer`, permisos por rol y `@action seguimiento` en `ActivoViewSet` | ⬜ Pendiente | — | |
-| **Fase 5** | Activos (Frontend): registro, edición, seguimiento (`admin`/`tecnico`) y eliminar (`admin`) en `activos/lista.js` | ⬜ Pendiente | — | |
+| **Fase 5** | Activos (Backend): `SeguimientoActivoSerializer`, permisos por rol y `@action seguimiento` en `ActivoViewSet` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-5.md` |
+| **Fase 5** | Activos (Frontend): registro, edición, seguimiento (`admin`/`tecnico`) y eliminar (`admin`) en `activos/` | ✅ Completado | 2026-12-15 | Documentado en `docs/fases/fase-5.md` |
 | **QA** | Pruebas manuales de los 4 casos (Usuarios, Tickets, Dashboard y Activos) | ⬜ Pendiente | — | |
 
 ---
@@ -1064,9 +1064,9 @@ Seguir este orden evita bloquear un módulo por falta de datos o endpoints de ot
 - [x] Actualizar `frontend/assets/js/modulos/dashboard/index.js` para adaptar textos, tarjetas y `?solo_asignados=1`.
 
 ### Fase 5: Activos y Seguimiento
-- [ ] Agregar `SeguimientoActivoSerializer` en `api/activos/serializers.py`.
-- [ ] Proteger `create`, `update`, `partial_update`, `destroy` y agregar `@action seguimiento` en `ActivoViewSet` (`api/activos/views.py`).
-- [ ] Actualizar `frontend/assets/js/modulos/activos/lista.js` con formulario crear/editar, vista de seguimiento y botón eliminar solo para `admin`.
+- [x] Agregar `SeguimientoActivoSerializer` en `api/activos/serializers.py`.
+- [x] Proteger `create`, `update`, `partial_update`, `destroy` y agregar `@action seguimiento` en `ActivoViewSet` (`api/activos/views.py`).
+- [x] Actualizar `frontend/assets/js/modulos/activos/lista.js` (y pantallas `formulario.js`, `seguimiento.js`) con registro/edición, vista de seguimiento y botón eliminar solo para `admin`.
 
 ---
 
