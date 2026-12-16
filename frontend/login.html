@@ -6,6 +6,7 @@
     <title>Login - Sistema de Soporte Técnico</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/modal.css" rel="stylesheet">
     <style>
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -81,7 +82,9 @@
         </form>
     </div>
 
-    <script charset="UTF-8">
+    <script type="module" charset="UTF-8">
+        import { mostrarAlerta } from './assets/js/core/modal.js';
+
         // Mostrar/ocultar contraseña
         document.getElementById('togglePassword').addEventListener('click', function() {
             const input = document.getElementById('password');
@@ -125,7 +128,12 @@
                     localStorage.setItem('user_data', JSON.stringify(userData));
 
                     if (userData.debe_cambiar_password) {
-                        alert('⚠️ Por seguridad, debes cambiar tu contraseña.');
+                        await mostrarAlerta({
+                            titulo: 'Cambio de contraseña obligatorio',
+                            mensaje: 'Por seguridad, debes actualizar tu contraseña antes de continuar.',
+                            tipo: 'advertencia',
+                            textoAceptar: 'Continuar'
+                        });
                         window.location.href = 'cambiar-password.html';
                     } else {
                         window.location.href = 'dashboard.html';

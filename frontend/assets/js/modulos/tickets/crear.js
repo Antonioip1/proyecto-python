@@ -1,5 +1,6 @@
 // Formulario para crear un ticket (el servidor lo clasifica con IA).
 import { API_URL } from '../../core/config.js';
+import { mostrarAlerta } from '../../core/modal.js';
 import { getHeaders } from '../../core/sesion.js';
 import { pageHeading, panel } from '../../core/ui.js';
 import { loadTickets } from './lista.js';
@@ -35,14 +36,26 @@ export async function loadNuevoTicket() {
             });
 
             if (res.ok) {
-                alert('✅ Ticket creado exitosamente');
+                await mostrarAlerta({
+                    titulo: 'Ticket creado',
+                    mensaje: 'Tu solicitud fue registrada y clasificada correctamente.',
+                    tipo: 'exito'
+                });
                 loadTickets();
             } else {
                 const err = await res.json();
-                alert('❌ Error: ' + JSON.stringify(err));
+                await mostrarAlerta({
+                    titulo: 'No se pudo crear el ticket',
+                    mensaje: err.error || JSON.stringify(err),
+                    tipo: 'error'
+                });
             }
         } catch (e) {
-            alert('Error: ' + e.message);
+            await mostrarAlerta({
+                titulo: 'Error de conexión',
+                mensaje: e.message,
+                tipo: 'error'
+            });
         }
     });
 }

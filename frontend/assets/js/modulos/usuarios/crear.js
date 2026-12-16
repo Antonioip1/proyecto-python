@@ -1,5 +1,6 @@
 // Pantalla aparte para registrar un nuevo usuario según los permisos del rol conectado.
 import { API_URL } from '../../core/config.js';
+import { mostrarAlerta } from '../../core/modal.js';
 import { loadSection } from '../../core/navegacion.js';
 import { getHeaders, getUsuarioActual } from '../../core/sesion.js';
 import { pageHeading, panel } from '../../core/ui.js';
@@ -99,13 +100,25 @@ export function loadCrearUsuario() {
             });
             const data = await res.json();
             if (!res.ok) {
-                alert('❌ Error: ' + (data.error || JSON.stringify(data)));
+                await mostrarAlerta({
+                    titulo: 'No se pudo crear el usuario',
+                    mensaje: data.error || JSON.stringify(data),
+                    tipo: 'error'
+                });
                 return;
             }
-            alert('✅ Usuario creado correctamente');
+            await mostrarAlerta({
+                titulo: 'Usuario creado',
+                mensaje: 'El usuario fue registrado correctamente.',
+                tipo: 'exito'
+            });
             loadSection('usuarios');
         } catch (err) {
-            alert('❌ Error de conexión: ' + err.message);
+            await mostrarAlerta({
+                titulo: 'Error de conexión',
+                mensaje: err.message,
+                tipo: 'error'
+            });
         }
     });
 }

@@ -1,0 +1,190 @@
+/* Modales modernos reutilizables (exito, error, advertencia, eliminar, info) */
+.club-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(21, 28, 41, 0.55);
+    backdrop-filter: blur(3px);
+    animation: club-modal-fade 0.18s ease-out both;
+}
+
+.club-modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--club-tarjeta, #FEFDFB);
+    color: var(--club-texto, #161D29);
+    border: 1px solid var(--club-borde-tarjeta, rgba(213, 207, 199, 0.76));
+    border-radius: 16px;
+    padding: 28px 24px 22px;
+    box-shadow: 0 24px 60px rgba(21, 28, 41, 0.24);
+    text-align: center;
+    font-family: var(--club-fuente, 'Segoe UI', system-ui, sans-serif);
+    animation: club-modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.club-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.club-modal-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.club-modal-icon.tipo-exito {
+    background: var(--club-positivo-fondo, #E7F5EF);
+    color: var(--club-positivo, #1F7A58);
+}
+
+.club-modal-icon.tipo-error {
+    background: var(--club-negativo-fondo, #FAE8E9);
+    color: var(--club-negativo, #AE2E3B);
+}
+
+.club-modal-icon.tipo-advertencia {
+    background: #FEF3C7;
+    color: #B45309;
+}
+
+.club-modal-icon.tipo-eliminar {
+    background: #FEE2E2;
+    color: var(--club-alerta, #CC272E);
+}
+
+.club-modal-icon.tipo-info {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.club-modal-title {
+    margin: 0 0 8px;
+    font-family: var(--club-fuente-titulos, 'Segoe UI', system-ui, sans-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--club-texto, #161D29);
+}
+
+.club-modal-message {
+    margin: 0 0 22px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--club-gris-texto, #626975);
+    word-break: break-word;
+}
+
+.club-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.club-modal-btn {
+    flex: 1;
+    max-width: 170px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+}
+
+.club-modal-btn:active {
+    transform: scale(0.98);
+}
+
+.club-modal-btn:focus-visible {
+    outline: 2px solid var(--club-foco, #AF2938);
+    outline-offset: 2px;
+}
+
+.club-modal-btn-cancel {
+    background: var(--club-gris, #EFECE9);
+    color: var(--club-texto, #161D29);
+    border-color: var(--club-borde, #DEDAD5);
+}
+
+.club-modal-btn-cancel:hover {
+    background: #E4DFDA;
+}
+
+.club-modal-btn-primary {
+    color: #FFFFFF;
+}
+
+.club-modal-btn-primary.btn-exito {
+    background: #1F7A58;
+}
+
+.club-modal-btn-primary.btn-exito:hover {
+    background: #196347;
+}
+
+.club-modal-btn-primary.btn-error {
+    background: #AE2E3B;
+}
+
+.club-modal-btn-primary.btn-error:hover {
+    background: #922430;
+}
+
+.club-modal-btn-primary.btn-advertencia {
+    background: #D97706;
+}
+
+.club-modal-btn-primary.btn-advertencia:hover {
+    background: #B45309;
+}
+
+.club-modal-btn-primary.btn-eliminar {
+    background: #CC272E;
+}
+
+.club-modal-btn-primary.btn-eliminar:hover {
+    background: #A8112D;
+}
+
+.club-modal-btn-primary.btn-info {
+    background: #2563EB;
+}
+
+.club-modal-btn-primary.btn-info:hover {
+    background: #1D4ED8;
+}
+
+@keyframes club-modal-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes club-modal-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .club-modal-backdrop,
+    .club-modal-card {
+        animation: none;
+    }
+    .club-modal-btn {
+        transition: none;
+    }
+}

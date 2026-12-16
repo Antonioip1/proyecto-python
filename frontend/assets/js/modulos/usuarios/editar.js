@@ -1,5 +1,6 @@
 // Pantalla aparte para editar un usuario existente (solo administrador).
 import { API_URL } from '../../core/config.js';
+import { mostrarAlerta } from '../../core/modal.js';
 import { loadSection } from '../../core/navegacion.js';
 import { getHeaders, getUsuarioActual } from '../../core/sesion.js';
 import { esc, pageHeading, panel } from '../../core/ui.js';
@@ -98,13 +99,25 @@ export async function loadEditarUsuario(userId) {
                 });
                 const data = await resUpdate.json();
                 if (!resUpdate.ok) {
-                    alert('❌ Error: ' + (data.error || JSON.stringify(data)));
+                    await mostrarAlerta({
+                        titulo: 'No se pudo actualizar',
+                        mensaje: data.error || JSON.stringify(data),
+                        tipo: 'error'
+                    });
                     return;
                 }
-                alert('✅ Usuario actualizado correctamente');
+                await mostrarAlerta({
+                    titulo: 'Usuario actualizado',
+                    mensaje: 'Los cambios se guardaron correctamente.',
+                    tipo: 'exito'
+                });
                 loadSection('usuarios');
             } catch (err) {
-                alert('❌ Error de conexión: ' + err.message);
+                await mostrarAlerta({
+                    titulo: 'Error de conexión',
+                    mensaje: err.message,
+                    tipo: 'error'
+                });
             }
         });
     } catch (err) {

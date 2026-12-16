@@ -1,5 +1,6 @@
 // Pantalla aparte de seguimiento de un ticket: flujo, respuestas, cierre y calificación.
 import { API_URL } from '../../core/config.js';
+import { mostrarAlerta, mostrarConfirmacion } from '../../core/modal.js';
 import { loadSection } from '../../core/navegacion.js';
 import { getHeaders, getUsuarioActual } from '../../core/sesion.js';
 import { esc, PRIORIDAD_PILL, pageHeading, panel } from '../../core/ui.js';
@@ -127,17 +128,32 @@ export async function loadDetalleTicket(ticketId) {
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    alert('❌ ' + (data.error || 'No se pudo enviar la respuesta'));
+                    await mostrarAlerta({
+                        titulo: 'Error al enviar respuesta',
+                        mensaje: data.error || 'No se pudo enviar la respuesta.',
+                        tipo: 'error'
+                    });
                     return;
                 }
                 loadDetalleTicket(ticketId);
             } catch (err) {
-                alert('❌ Error de conexión: ' + err.message);
+                await mostrarAlerta({
+                    titulo: 'Error de conexión',
+                    mensaje: err.message,
+                    tipo: 'error'
+                });
             }
         });
 
         document.getElementById('btnFinalizarTicket')?.addEventListener('click', async function () {
-            if (!confirm('¿Marcar este ticket como finalizado?')) return;
+            const confirmado = await mostrarConfirmacion({
+                titulo: 'Finalizar ticket',
+                mensaje: '¿Marcar este ticket como finalizado? Ya no admitirá nuevas respuestas.',
+                tipo: 'advertencia',
+                textoConfirmar: 'Sí, finalizar',
+                textoCancelar: 'Cancelar'
+            });
+            if (!confirmado) return;
             try {
                 const res = await fetch(`${API_URL}/tickets/${ticketId}/resolver/`, {
                     method: 'POST',
@@ -145,13 +161,25 @@ export async function loadDetalleTicket(ticketId) {
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    alert('❌ ' + (data.error || 'No se pudo finalizar el ticket'));
+                    await mostrarAlerta({
+                        titulo: 'No se pudo finalizar',
+                        mensaje: data.error || 'No se pudo finalizar el ticket.',
+                        tipo: 'error'
+                    });
                     return;
                 }
-                alert('✅ Ticket finalizado correctamente');
+                await mostrarAlerta({
+                    titulo: 'Ticket finalizado',
+                    mensaje: 'El ticket fue marcado como resuelto correctamente.',
+                    tipo: 'exito'
+                });
                 loadDetalleTicket(ticketId);
             } catch (err) {
-                alert('❌ Error de conexión: ' + err.message);
+                await mostrarAlerta({
+                    titulo: 'Error de conexión',
+                    mensaje: err.message,
+                    tipo: 'error'
+                });
             }
         });
 
@@ -166,13 +194,25 @@ export async function loadDetalleTicket(ticketId) {
                     });
                     const data = await res.json();
                     if (!res.ok) {
-                        alert('❌ ' + (data.error || 'No se pudo guardar la calificación'));
+                        await mostrarAlerta({
+                            titulo: 'No se pudo calificar',
+                            mensaje: data.error || 'No se pudo guardar la calificación.',
+                            tipo: 'error'
+                        });
                         return;
                     }
-                    alert('✅ ¡Gracias por tu calificación!');
+                    await mostrarAlerta({
+                        titulo: '¡Gracias por tu calificación!',
+                        mensaje: 'Tu valoración fue guardada correctamente.',
+                        tipo: 'exito'
+                    });
                     loadDetalleTicket(ticketId);
                 } catch (err) {
-                    alert('❌ Error de conexión: ' + err.message);
+                    await mostrarAlerta({
+                        titulo: 'Error de conexión',
+                        mensaje: err.message,
+                        tipo: 'error'
+                    });
                 }
             });
         });
@@ -214,7 +254,11 @@ async function cargarSelectorTecnico(ticket) {
             if (resAsig.ok) {
                 loadDetalleTicket(ticket.id);
             } else {
-                alert('❌ No se pudo asignar el técnico');
+                await mostrarAlerta({
+                    titulo: 'Error al asignar',
+                    mensaje: 'No se pudo asignar el técnico al ticket.',
+                    tipo: 'error'
+                });
             }
         });
     } catch (err) {
